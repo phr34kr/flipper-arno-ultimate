@@ -1,0 +1,15 @@
+App(
+    appid="ventilador",
+    name="Arno Ultimate",
+    apptype=FlipperAppType.EXTERNAL,
+    entry_point="ventilador_app",
+    requires=["gui", "notification"],
+    stack_size=2 * 1024,
+    fap_category="Sub-GHz",
+    fap_icon="ventilador_10px.png",
+    fap_icon_assets="images",
+    fap_version="1.0",
+    fap_description="Controle do ventilador de teto Arno Ultimate (433.92 MHz)",
+    fap_author="phr34kr",
+    fap_weburl="https://github.com/phr34kr/flipper-arno-ultimate",
+)

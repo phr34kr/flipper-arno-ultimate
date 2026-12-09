@@ -1,0 +1,61 @@
+name: Build
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    name: "Build (${{ matrix.name }})"
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # API 88: firmware oficial e Unleashed
+          - name: oficial-unleashed
+            sdk-index-url: https://update.flipperzero.one/firmware/directory.json
+            sdk-channel: release
+          # API 87: Momentum
+          - name: momentum
+            sdk-index-url: https://up.momentum-fw.dev/firmware/directory.json
+            sdk-channel: release
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: flipperdevices/flipperzero-ufbt-action@v0.1.4
+        id: build-app
+        with:
+          app-dir: app
+          sdk-index-url: ${{ matrix.sdk-index-url }}
+          sdk-channel: ${{ matrix.sdk-channel }}
+
+      - name: Nomear o .fap
+        run: |
+          mkdir -p out
+          cp "${{ steps.build-app.outputs.fap-dir }}"/*.fap "out/arno_ultimate-${{ matrix.name }}.fap"
+          echo "API ${{ steps.build-app.outputs.api-version }}"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: arno_ultimate-${{ matrix.name }}
+          path: out/*.fap
+
+  release:
+    needs: build
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: out
+          merge-multiple: true
+
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: out/*.fap
